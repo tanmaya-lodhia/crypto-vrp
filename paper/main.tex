@@ -1,0 +1,565 @@
+\documentclass[12pt, a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[margin=1in]{geometry}
+\usepackage{natbib}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+
+% ── Hyperlink styling ──────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks = true,
+    linkcolor  = black,
+    citecolor  = black,
+    urlcolor   = black
+}
+
+% ── Spacing ───────────────────────────────────────────────────────────────────
+\onehalfspacing
+\captionsetup{font=small, labelfont=bf}
+
+% ── Custom commands ───────────────────────────────────────────────────────────
+\newcommand{\dvol}{\textsc{dvol}}
+\newcommand{\vrp}{\textsc{vrp}}
+\newcommand{\rv}{\mathrm{RV}}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title block ───────────────────────────────────────────────────────────────
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\LARGE\bfseries Harvestable Premium or Crash Compensation?\\[0.4em]
+    The Crypto Variance Risk Premium in\\[0.4em]
+    Bitcoin and Ethereum\par}
+
+    \vspace{2cm}
+
+    {\large Tanmaya Lodhia\par}
+    \vspace{0.4em}
+    {\normalsize University of Nottingham\par}
+    \vspace{0.4em}
+    {\normalsize \today\par}
+
+    \vspace{2.5cm}
+
+    % ── Abstract ──────────────────────────────────────────────────────────────
+    \begin{abstract}
+        \noindent
+        Over five years of free public data (March 2021--June 2026) we ask
+        whether implied volatility is a biased forecast of subsequent realized
+        volatility in crypto, and whether the resulting variance risk premium
+        is a harvestable premium or compensation for crash risk. Using
+        Deribit's \dvol{} implied-volatility index and realized volatility built
+        from hourly spot returns, a Mincer--Zarnowitz regression with
+        overlap-robust standard errors rejects forecast unbiasedness for both
+        assets: implied volatility over-responds, with slopes of $0.65$ (BTC)
+        and $0.70$ (ETH) against a null of one. The premium is positive on
+        average---implied exceeds realized by $8.3$ and $5.4$ annualized
+        volatility points---and a short-variance strategy earns it. But the
+        premium is not uniform, and the two assets diverge sharply under four
+        independent tests. Conditioning on whether a crash actually landed in
+        the holding window, on the entry volatility regime, on an early/late
+        subsample, and on transaction costs anchored to measured order-book
+        spreads, Bitcoin's premium survives every cut: it persists into the
+        calmer recent period, holds through crash months, and clears its
+        measured spread with a wide margin. Ethereum's does none of these---it
+        is given back in crashes, its recent-sample Sharpe confidence intervals
+        include zero, and its measured spread exceeds the breakeven cost. A
+        delta-hedged short-straddle backtest with both option and hedging
+        frictions confirms the ranking. We read the contrast through the equity
+        stylized fact that the variance risk premium is concentrated in
+        systematic rather than idiosyncratic volatility: Bitcoin behaves like
+        the market index, Ethereum like a high-beta single name, with liquidity
+        the proposed gate. Throughout we pre-register the key tests and report
+        Sharpe ratios alongside their tail drawdowns.
+    \end{abstract}
+\end{titlepage}
+\setcounter{page}{1}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+A variance risk premium arises when the volatility implied by option prices
+systematically exceeds the volatility that subsequently realizes, so that a
+seller of options is, on average, paid more than the variance they end up
+delivering. In equity index markets this premium is among the most robust
+asset-pricing regularities: \citet{carr2009} document it across indices using
+variance swaps, \citet{bollerslev2009} show the gap between implied and realized
+variance predicts the equity premium, and \citet{bakshi2003} trace it to a
+negative market price of volatility risk. A persistent feature of that
+literature is a cross-sectional asymmetry: the premium is large for the
+\emph{index}, whose volatility is systematic, and small or absent for
+individual stocks, whose volatility is largely idiosyncratic
+\citep{bakshi2003, carr2009}. Selling index variance is compensated; selling
+single-name variance, after costs, is largely not.
+
+Whether crypto markets carry an analogous premium, and of which kind, is far
+less settled, in part because the data have been short and dominated by the
+2021 boom. This paper asks two questions of the two crypto assets for which deep,
+free implied-volatility history exists---Bitcoin and Ethereum---and answers them
+with a deliberately adversarial battery. First: is implied volatility a biased
+forecast of realized volatility? Second, and the heart of the paper: if there is
+a premium, is it harvestable alpha or simply compensation for bearing crash
+risk---picking up pennies in front of a steamroller?
+
+The distinction matters because a positive average premium is consistent with
+both stories. A strategy that sells variance can show a high Sharpe ratio in
+sample precisely because the rare losses that justify the premium have not yet
+struck, or have struck only once. The decision-relevant object is therefore not
+the mean premium but the premium reported \emph{alongside} its tail: its
+behaviour in crash episodes, its stability out of the boom sample, and its
+survival of the spread a seller would actually pay. We fix these tests before
+looking, in the spirit of pre-registration.
+
+We make three contributions. First, we establish the basic forecast-efficiency
+and premium facts for crypto on a five-year, two-asset panel built entirely from
+free public data, with overlap-robust inference appropriate to the
+thirty-day-ahead horizon (Sections~\ref{sec:data}--\ref{sec:premium}). Second,
+we decompose the premium along four independent dimensions---realized crash
+incidence, implied-volatility regime, subsample, and transaction cost---and show
+that Bitcoin and Ethereum, which look similar on the average premium, separate
+cleanly: Bitcoin's premium is harvestable on every cut and Ethereum's on none
+(Sections~\ref{sec:decomp}--\ref{sec:costs}). Third, we read this contrast
+through the equity systematic-versus-idiosyncratic stylized fact and propose
+liquidity as the gating mechanism, connecting the crypto result to existing
+theory rather than re-deriving it (Section~\ref{sec:interpretation}).
+
+Two scope limits are worth stating at the outset. Deribit publishes its \dvol{}
+implied-volatility index only for Bitcoin and Ethereum; options on other
+crypto assets exist and are increasingly liquid, but no venue exposes the
+multi-year implied-volatility history a premium backtest requires, so a broader
+cross-section is not feasible on free data and we do not attempt one. And our
+recent-subsample evidence for Bitcoin, while positive, is statistically marginal
+once all frictions are charged; we flag this rather than smooth over it.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Data and construction}
+\label{sec:data}
+
+\paragraph{Implied volatility.}
+We take implied volatility from Deribit's \dvol{} index, a thirty-day
+forward-looking volatility index for Bitcoin and Ethereum constructed from the
+listed option surface in the spirit of model-free implied variance
+\citep{britten2000, demeterfi1999}. We pull the full daily history available from
+the public API, which extends back to 24 March 2021, paginating past the
+thousand-point per-request cap. \dvol{} is quoted in annualized volatility
+points (e.g.\ a value of $60$ denotes $60\%$ annualized); we express all
+realized quantities in the same units throughout so that the two are directly
+comparable.
+
+\paragraph{Realized volatility.}
+We compute realized volatility from hourly spot log returns on the corresponding
+Binance USDT pairs, downloaded from the public \texttt{data.binance.vision}
+archive over the same window. For an entry date $t$ and horizon $h = 30$ calendar
+days we define annualized realized volatility over the forward window
+$(t, t+h]$ as
+\begin{equation}
+\rv_{t,t+h} \;=\; 100 \times \sqrt{ \frac{H}{N_t} \sum_{i \in (t,\,t+h]} r_i^2 },
+\label{eq:rv}
+\end{equation}
+where $r_i$ are hourly log returns, $N_t$ is the number of hourly observations
+in the window, and $H = 24 \times 365$ annualizes. Windows with less than $80\%$
+of expected hourly coverage are dropped. The thirty-day forward horizon matches
+\dvol{}'s construction, so the implied and realized objects refer to the same
+future interval.
+
+\paragraph{Panel.}
+Merging on date gives, for each asset, a daily series of
+$(\dvol_t,\ \rv_{t,t+h})$. The forward realized leg is defined only where a full
+future window exists, so each panel ends roughly thirty days before the data
+pull; we retain $n = 1891$ daily observations per asset, spanning 24 March 2021
+to 27 May 2026. The ex-post variance risk premium is reported both in volatility
+points, $\dvol_t - \rv_{t,t+h}$, and in variance points,
+$\dvol_t^2 - \rv_{t,t+h}^2$.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Is implied volatility a biased forecast?}
+\label{sec:mz}
+
+We run the Mincer--Zarnowitz forecast-efficiency regression \citep{mincer1969},
+\begin{equation}
+\rv_{t,t+h} \;=\; a + b\,\dvol_t + \varepsilon_t,
+\label{eq:mz}
+\end{equation}
+in which an unbiased forecast implies $a = 0$ and $b = 1$, while a systematic
+premium appears as $b < 1$ (implied over-responds relative to what realizes) or
+$a < 0$. Because $\rv_{t,t+h}$ uses a thirty-day forward window sampled daily,
+successive residuals overlap by roughly thirty days and are strongly
+autocorrelated; ordinary least squares standard errors are badly understated. We
+report Newey--West standard errors with a lag set to the overlap horizon
+\citep{newey1987, hansen1980}, and cross-check against a non-overlapping monthly
+sample (every thirtieth observation).
+
+Table~\ref{tab:mz} reports the results. For both assets the slope is well below
+one and the unbiasedness null is rejected: $b = 0.65$ for Bitcoin and $b = 0.70$
+for Ethereum, with the joint null $a=0,\,b=1$ rejected at the one-percent level.
+The overlap correction is material: the Newey--West slope standard error for
+Bitcoin is $0.079$ against an ordinary-least-squares value of $0.016$, an
+understatement of roughly five times that the non-overlapping monthly sample
+corroborates. Implied volatility is thus a biased, over-reactive forecast: when
+it is high it predicts proportionally less realized volatility than it asserts,
+the basic signature of a premium.
+
+\begin{table}[H]
+\centering
+\caption{Mincer--Zarnowitz regression $\rv_{t,t+30} = a + b\,\dvol_t +
+\varepsilon$, daily sample with Newey--West(30) standard errors and a
+non-overlapping monthly cross-check. The unbiasedness null is $b = 1$; the
+joint null is $a = 0,\ b = 1$. Slope standard errors under ordinary least
+squares are shown for comparison to expose the overlap understatement.}
+\label{tab:mz}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & BTC & ETH \\
+\midrule
+$a$ (NW se)               & $12.93\ (4.33)$  & $16.90\ (6.48)$ \\
+$b$ (NW se)               & $0.653\ (0.079)$ & $0.704\ (0.099)$ \\
+$b$ (OLS se)              & $(0.016)$        & $(0.020)$ \\
+$t$-stat, $H_0:b=1$       & $-4.41$          & $-2.98$ \\
+$p$, joint $a=0,b=1$      & $<0.001$         & $0.007$ \\
+$R^2$                     & $0.46$           & $0.39$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Non-overlapping monthly} ($n=64$)} \\
+$a$ (se)                  & $18.49\ (3.61)$  & $24.31\ (5.70)$ \\
+$b$ (se)                  & $0.549\ (0.058)$ & $0.596\ (0.078)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{The premium and a short-variance strategy}
+\label{sec:premium}
+
+Averaged over the sample, implied exceeds realized volatility by $8.3$ points for
+Bitcoin and $5.4$ for Ethereum, and the premium is positive on $75.6\%$ and
+$66.6\%$ of days respectively. Figure~\ref{fig:ivrv} shows the two series: implied
+volatility rides persistently above subsequent realized volatility, with the gap
+turning sharply negative in volatility spikes---the visual statement of a premium
+that is collected most of the time and surrendered in bursts.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/implied_vs_realised_btc.png}
+    \caption{Bitcoin: \dvol{} implied volatility against the realized volatility
+    of the subsequent thirty days (top), and the ex-post variance risk premium
+    $\dvol_t - \rv_{t,t+30}$ with its mean (bottom). The premium is positive
+    most of the time and turns negative in volatility spikes.}
+    \label{fig:ivrv}
+\end{figure}
+
+To ask whether the premium is harvestable we form a short-variance position on a
+non-overlapping monthly grid, so that the realized P\&L series is independent
+across periods and annualizes by $\sqrt{12}$. Selling variance at the implied
+strike and paying realized variance gives a per-period payoff
+$\dvol_t^2 - \rv_{t,t+h}^2$ (we report a volatility-swap analogue
+$\dvol_t - \rv_{t,t+h}$ as well, which is less dominated by the tail). The
+strategy is profitable in sample for both assets (Table~\ref{tab:strategy}), but
+with a heavy left tail: Ethereum's worst single month is roughly twenty times its
+mean monthly premium, Bitcoin's roughly four times. This is exactly the
+configuration in which a positive mean is uninformative on its own, and motivates
+the decomposition that follows.
+
+\begin{table}[H]
+\centering
+\caption{Short-variance strategy on a non-overlapping monthly grid ($n=64$).
+Variance-swap P\&L is in annualized variance units ($\dvol^2-\rv^2$ scaled by
+$10^{-4}$); the volatility-swap column is in volatility points. Sharpe ratios are
+annualized. The worst-month figure is reported next to the Sharpe to make the
+tail explicit.}
+\label{tab:strategy}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & mean & Sharpe & hit rate & worst month \\
+\midrule
+BTC variance & $+0.137$ & $1.75$ & $77\%$ & $-0.569$ \\
+BTC vol swap & $+9.91$  & $2.16$ & $77\%$ & $-27.6$ \\
+ETH variance & $+0.107$ & $0.80$ & $67\%$ & $-2.097$ \\
+ETH vol swap & $+6.74$  & $1.06$ & $67\%$ & $-78.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Harvestable or crash compensation?}
+\label{sec:decomp}
+
+We separate premium from crash compensation along three pre-registered
+dimensions. The guiding idea is that genuine harvestable carry should be earned
+fairly evenly and persist out of sample, whereas crash compensation should be
+concentrated in calm periods and surrendered when the insured event occurs.
+
+\paragraph{Realized crashes.}
+We flag each monthly position by whether a daily spot move of $-10\%$ or worse
+actually landed in its holding window. This conditions on the realized outcome
+rather than on a persistent state at entry; an earlier conditioner based on
+drawdown from the all-time high proved uninformative because crypto sits below
+its peak in most months and so cannot isolate crash episodes. The split
+(Table~\ref{tab:crash}, Figure~\ref{fig:crashdecomp}) is where the two assets
+first diverge. Ethereum's premium turns \emph{negative} in crash months (mean
+$-0.07$, Sharpe $-0.32$, hit rate $41\%$): the carry collected in calm months is
+handed back when volatility realizes. Bitcoin's stays positive in crash months;
+its Sharpe falls from $2.50$ to $0.91$ and its hit rate from $80\%$ to $56\%$, so
+the tail bites, but the implied level it sells is high enough that the premium is
+not, on average, surrendered.
+
+\begin{table}[H]
+\centering
+\caption{Short-variance P\&L split by whether a $\le -10\%$ daily spot move
+occurred during the held month. Means in annualized variance units; Sharpe
+annualized.}
+\label{tab:crash}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & $n$ & mean & Sharpe & hit rate \\
+\midrule
+BTC, no crash & $55$ & $+0.134$ & $2.50$ & $80\%$ \\
+BTC, crash    & $9$  & $+0.154$ & $0.91$ & $56\%$ \\
+ETH, no crash & $47$ & $+0.172$ & $2.22$ & $77\%$ \\
+ETH, crash    & $17$ & $-0.071$ & $-0.32$ & $41\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/crash_decomposition.png}
+    \caption{Mean short-variance P\&L in no-crash versus crash months. Ethereum
+    surrenders the premium when a crash lands in the holding window; Bitcoin
+    largely holds it.}
+    \label{fig:crashdecomp}
+\end{figure}
+
+\paragraph{Implied-volatility regime.}
+Sorting entries into terciles of \dvol{} at entry, the premium for both assets is
+concentrated almost entirely in the high-implied tercile (Bitcoin Sharpe $3.18$
+in the top tercile against $0.06$ in the bottom; Ethereum similarly). One is paid
+to sell volatility only when volatility is expensive. We flag, however, that the
+high-\dvol{} tercile and the early part of the sample overlap heavily---2021--22
+was the high-volatility era---so this regime result and the subsample result
+below are partly the same observations rather than independent evidence.
+
+\paragraph{Subsample stability.}
+Splitting at 1 January 2023 into a boom/crash early sample and a calmer late
+sample, and bootstrapping the annualized Sharpe (Table~\ref{tab:subsample}),
+Bitcoin's premium survives into the late sample with a Sharpe of $1.70$ whose
+$95\%$ confidence interval $[0.57, 3.29]$ excludes zero. Ethereum's does not: its
+late-sample Sharpe is $0.40$ with interval $[-0.57, 1.88]$, and even its early
+interval includes zero. Bitcoin's premium is therefore not an artifact of the
+boom; Ethereum's is not reliably distinguishable from zero on either half.
+
+\begin{table}[H]
+\centering
+\caption{Short-variance stats by subsample, cutoff 1 January 2023, with $95\%$
+percentile-bootstrap Sharpe confidence intervals ($10{,}000$ resamples of the
+independent monthly P\&L).}
+\label{tab:subsample}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & $n$ & mean & Sharpe & 95\% CI & worst month \\
+\midrule
+BTC early & $22$ & $+0.310$ & $2.73$ & $[1.36,\ 5.30]$ & $-0.569$ \\
+BTC late  & $42$ & $+0.046$ & $1.70$ & $[0.57,\ 3.29]$ & $-0.258$ \\
+ETH early & $22$ & $+0.275$ & $1.29$ & $[-0.18,\ 3.93]$ & $-2.097$ \\
+ETH late  & $42$ & $+0.020$ & $0.40$ & $[-0.57,\ 1.88]$ & $-0.564$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Transaction costs and a delta-hedged straddle}
+\label{sec:costs}
+
+The variance-swap accounting above is frictionless: it sells at the mark and
+holds to expiry. The first-order cost a real seller pays is the option bid--ask
+crossed on entry. Rather than assume a number we measure it: from the live
+Deribit order book we take the round-trip implied-volatility spread of the
+near-the-money strip at the expiry closest to thirty days, obtaining roughly
+$0.8$ volatility points for Bitcoin and $2.0$ for Ethereum---Ethereum's market is
+about twice as wide. These are 2026 quotes and so understate the thinner
+2021--22 book; we therefore draw the cost verdict on the late sample, where
+current spreads are most representative.
+
+Modelling the cost as an entry haircut (sell implied at $\dvol_t - c$, hold to
+expiry, cross the spread once), Table~\ref{tab:costs} reports the breakeven cost
+at which the mean premium vanishes. The asymmetry is decisive
+(Figure~\ref{fig:cost}). Bitcoin's late-sample breakeven of $4.8$ volatility
+points sits far above its measured spread of $0.8$---a margin of roughly six
+times. Ethereum's late-sample breakeven of $1.6$ lies \emph{below} its measured
+spread of $2.0$: once the seller pays the spread they would actually face, the
+recent-regime premium is gone. The full-sample Ethereum figure survives only
+because of the large 2021--22 carry.
+
+\begin{table}[H]
+\centering
+\caption{Breakeven entry cost (volatility points) at which mean short-variance
+P\&L reaches zero, against the measured live round-trip spread. ``Late'' uses the
+post-2023 subsample.}
+\label{tab:costs}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & measured spread & breakeven (full) & breakeven (late) \\
+\midrule
+BTC & $0.8$ & $12.0$ & $4.8$ \\
+ETH & $2.0$ & $7.3$  & $1.6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/cost_sensitivity.png}
+    \caption{Late-sample annualized Sharpe of the short-variance strategy against
+    the entry cost in volatility points. Dotted vertical lines mark each asset's
+    measured ATM round-trip spread. Bitcoin's spread sits where its Sharpe is
+    still well above one; Ethereum's lands at the zero crossing.}
+    \label{fig:cost}
+\end{figure}
+
+\paragraph{A delta-hedged straddle.}
+The entry-cost model is favourable: it ignores the path-dependence of a real
+option position and the cost of hedging it. Because Deribit exposes option prices
+live only, a historical option backtest must model them; we price a one-month
+at-the-money straddle at $\dvol_t$ using Black--Scholes \citep{black1973} with
+zero rates and strike at spot, then walk it forward along the realized spot path,
+delta-hedging daily, selling at the measured bid, and charging a five-basis-point
+spot cost per rehedge. The terminal P\&L of this short, delta-hedged straddle is
+the realistic, path-dependent analogue of the variance premium: it earns theta
+priced at implied volatility and pays realized gamma, net of hedging slippage,
+and is normalized by entry spot so the two assets are comparable. This is the
+classical delta-hedged-gains object of \citet{bakshi2003} and relates to the
+expected option returns of \citet{coval2001}.
+
+Under both frictions (Table~\ref{tab:straddle}, Figure~\ref{fig:straddle})
+Bitcoin's full-sample Sharpe is $1.62$ and it stays positive through crash
+months, but its late-sample Sharpe confidence interval $[-0.00, 2.77]$ just
+touches zero; the recent-only evidence is suggestive rather than decisive, and
+the late sample contains only $42$ monthly observations. Ethereum loses in crash
+months (Sharpe $-0.83$) and its late-sample interval $[-0.30, 2.05]$ comfortably
+includes zero. The straddle thus confirms the ranking from the variance-swap
+tests while correctly tempering Bitcoin's optimistic entry-cost-only margin: the
+cumulative-P\&L paths show Bitcoin grinding upward through 2023--26 while
+Ethereum flattens from around 2024.
+
+\begin{table}[H]
+\centering
+\caption{Delta-hedged short straddle, daily rehedging, non-overlapping monthly
+entries, P\&L per unit spot. ``Both frictions'' adds the measured option entry
+half-spread to the five-basis-point spot hedging cost. Late-sample Sharpe with
+$95\%$ bootstrap interval.}
+\label{tab:straddle}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & full Sharpe & crash-month Sharpe & late Sharpe & late 95\% CI \\
+\midrule
+BTC & $1.62$ & $+0.40$ & $1.08$ & $[-0.00,\ 2.77]$ \\
+ETH & $0.87$ & $-0.83$ & $0.74$ & $[-0.30,\ 2.05]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/straddle_pnl.png}
+    \caption{Cumulative P\&L of the delta-hedged short straddle (five-basis-point
+    hedging cost), per unit spot. Bitcoin grinds upward across the whole sample;
+    Ethereum climbs early and flattens from around 2024, the late-sample
+    divergence made visual.}
+    \label{fig:straddle}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Interpretation: systematic versus idiosyncratic}
+\label{sec:interpretation}
+
+Four independent tests---realized crash incidence, volatility regime, subsample
+stability, and measured-spread breakeven---separate two assets that the average
+premium had made look alike. Bitcoin's premium survives all four: it holds
+through crash months, persists into the calm late sample, and clears its measured
+spread by a wide margin. Ethereum's survives none: it is surrendered in crashes,
+its recent-sample Sharpe intervals include zero, and its measured spread exceeds
+its breakeven cost. The delta-hedged straddle reproduces the ordering under
+realistic frictions.
+
+We read this through the equity stylized fact that the variance risk premium is a
+premium on \emph{systematic}, not idiosyncratic, volatility
+\citep{bakshi2003, carr2009, bollerslev2009}: the index commands a large premium
+because its volatility is priced market-wide risk, while individual names, whose
+volatility is mostly diversifiable, command little or none after costs. Bitcoin
+is the natural systematic asset of the crypto market---the reference against which
+the asset class moves---and behaves like the index: a harvestable premium that is
+compensation for bearing market-wide volatility risk yet survives the tail.
+Ethereum behaves like a high-beta single name: a premium that looks positive
+unconditionally but is, on inspection, crash compensation that does not survive
+its own transaction costs.
+
+We propose liquidity as the gating mechanism, and it is directly visible in our
+data rather than merely asserted: the single fact that flips Ethereum's recent
+verdict from positive to negative is that its measured option spread is twice
+Bitcoin's and exceeds its breakeven cost. In this reading the variance premium is
+harvestable only where the option market is liquid enough that a seller keeps
+more than the spread, which in crypto today means Bitcoin and, marginally,
+Ethereum. The prediction extends naturally to less liquid coins---wider spreads,
+no harvestable premium---though as noted we cannot yet test it.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Limitations}
+\label{sec:limitations}
+
+Several limits bound the claims. The cross-section is two assets, fixed by the
+availability of free implied-volatility history; the systematic-versus-
+idiosyncratic reading is an interpretation consistent with the data, not a
+cross-sectional test, and awaits the forward-collected alt-coin surfaces it would
+require. The non-overlapping monthly samples are small ($n=64$ overall, $42$
+late), so the bootstrap intervals are wide and Bitcoin's late-sample
+significance under full frictions is marginal; we report this rather than lean on
+it. Realized volatility is built from hourly returns, which is coarser than the
+five-minute sampling common in the equity literature and may bias the realized
+leg; a higher-frequency robustness pass is left to future work. The straddle
+model uses Black--Scholes deltas at the entry implied volatility with zero rates
+and a spot-struck strike, abstracting from the smile, funding, and intraday
+rehedging; measured spreads are current and understate the historical book. None
+of these, in our judgement, is likely to overturn the central asymmetry, which
+rests on four tests pointing the same way, but each would sharpen it.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+
+Implied volatility is a biased, over-reactive forecast of realized volatility in
+both Bitcoin and Ethereum, and on average both carry a positive variance risk
+premium. But the average conceals the economically important fact. Conditioned on
+crashes, regime, subsample, and measured transaction costs, Bitcoin's premium is
+harvestable carry that survives its tail, while Ethereum's is crash compensation
+that does not survive its own spread. The contrast mirrors the equity distinction
+between systematic and idiosyncratic variance risk, with liquidity the visible
+gate: Bitcoin is the crypto market's index, Ethereum a high-beta name. The
+practical lesson is the one the pre-registration was designed to enforce---a
+short-volatility Sharpe ratio is meaningful only when reported next to the
+drawdown that pays for it.
+
+% ── References ────────────────────────────────────────────────────────────────
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

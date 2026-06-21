@@ -120,10 +120,21 @@ Empirical core complete: MZ bias, premium, crash decomposition, costs, and the
 delta-hedged straddle all point to **BTC harvestable / ETH crash-compensation**,
 each on multiple independent legs with frictions anchored in measured spreads.
 
-## Next (writeup, not new risk)
-- LaTeX paper + literature positioning; `tests/` for the pricing/RV/regression code.
-- Economic mechanism (jump risk, funding-rate link); term structure as future work
-  (needs forward surface snapshots — not in the free historical data).
+## Paper
+A full first-draft LaTeX paper is in `paper/main.tex` (13 pp, compiles clean):
+*Harvestable Premium or Crash Compensation? The Crypto Variance Risk Premium in
+Bitcoin and Ethereum.* Framed around the equity systematic-vs-idiosyncratic VRP
+distinction — BTC behaves like the index (harvestable), ETH like a high-beta
+single name (crash compensation), with measured liquidity the proposed gate.
+Build: `cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main`.
+
+## Next (writeup polish, not new risk)
+- **Verify crypto-specific citations** in `references.bib` (marked `VERIFY`) against
+  a real lit search; the equity/econometrics cites are solid.
+- `tests/` for the pricing/RV/regression code (the one structural gap vs the
+  impact-diffusivity repo).
+- Optional: 5-minute realised-vol robustness pass; forward alt-coin surface
+  collector to seed the true cross-section (future paper).
 
 ## Layout
 ```
