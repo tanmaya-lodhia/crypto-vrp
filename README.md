@@ -91,14 +91,39 @@ See `paper/figures/cost_sensitivity.png`.
 
 > Caveat: entry-cost-only is *favourable* — it ignores rolling and the spot
 > delta-hedge bleed, so even BTC's margin is an upper bound. The delta-hedged
-> straddle layer (next) stress-tests this. 2026 spreads also understate the
-> thinner 2021-22 book, but the verdict is drawn on the late sample where current
-> quotes are most representative.
+> straddle layer stress-tests this. 2026 spreads also understate the thinner
+> 2021-22 book, but the verdict is drawn on the late sample where current quotes
+> are most representative.
 
-## Next
-- **Straddle robustness layer:** delta-hedged short straddle from the live Deribit
-  surface, to add hedge-frictions realism on top of the variance-swap result.
-- LaTeX writeup, `tests/`, economic mechanism (jump risk, funding), term structure.
+### Delta-hedged short straddle (`options.py`, `run_straddle.py`)
+The realistic, path-dependent test: a 1-month ATM straddle priced at DVOL[t] with
+Black-Scholes (r=0, K=spot), delta-hedged daily along the realized spot path,
+selling at the bid (measured option half-spread) and paying a per-rehedge spot
+cost. This is the only test that prices gamma path-dependence and hedge slippage.
+
+Both-frictions result (5bp hedge + measured entry spread, per unit spot):
+| | full Sharpe | crash months | late-sample Sharpe (95% CI) |
+|---|---|---|---|
+| BTC | **1.62** | +0.40 (holds) | 1.08 **[−0.00, 2.77]** |
+| ETH | 0.87 | −0.83 (loses) | 0.74 [−0.30, 2.05] |
+
+It confirms the cross-asset ranking but correctly tempers BTC: full-sample and
+crash-month evidence is solid, but the late-sample Sharpe CI just touches zero
+under full frictions — BTC is harvestable and economically meaningful, yet the
+recent-only evidence is suggestive rather than decisive (and n≈42 late months is
+small). ETH is not reliably harvestable on any cut. The cumulative-P&L figure
+(`paper/figures/straddle_pnl.png`) shows BTC grinding up through 2023-26 while
+ETH flattens from ~2024 — the late-sample divergence, visually.
+
+## Status
+Empirical core complete: MZ bias, premium, crash decomposition, costs, and the
+delta-hedged straddle all point to **BTC harvestable / ETH crash-compensation**,
+each on multiple independent legs with frictions anchored in measured spreads.
+
+## Next (writeup, not new risk)
+- LaTeX paper + literature positioning; `tests/` for the pricing/RV/regression code.
+- Economic mechanism (jump risk, funding-rate link); term structure as future work
+  (needs forward surface snapshots — not in the free historical data).
 
 ## Layout
 ```
