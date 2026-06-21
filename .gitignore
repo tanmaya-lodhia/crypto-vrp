@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Data
+data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Outputs
+*.png
+!paper/figures/*.png
+results/
+
+# latex build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc

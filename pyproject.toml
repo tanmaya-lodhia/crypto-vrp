@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crypto-vrp"
+version = "0.1.0"
+description = "The crypto variance risk premium: is implied vol a biased forecast of realised vol, and is the gap harvestable or crash-risk compensation?"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy", "pandas", "statsmodels", "matplotlib"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
