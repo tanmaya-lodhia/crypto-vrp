@@ -87,3 +87,105 @@ def condition_on_drawdown(panel, spot_dd, step_days=30, threshold=-0.20):
             "sharpe_var": _stats(pnl[mask])["sharpe_ann"],
         }
     return out
+
+
+# ---------------------------------------------------------------------------
+# Better crash conditioner: split each position by what actually happened in its
+# holding window, not by a persistent state at entry. drawdown-from-ATH labels
+# most of crypto history "in drawdown" and so cannot isolate crash episodes.
+# ---------------------------------------------------------------------------
+
+def window_crash_indicator(entry_dates, klines_close, horizon_days=30,
+                           daily_drop=-0.10):
+    """For each entry t, did a daily spot move <= `daily_drop` land in (t, t+h]?
+
+    A True flags a position whose holding window actually contained a crash day.
+    The premium being concentrated in the False (no-crash) windows, and given
+    back in the True ones, is the signature of crash-risk compensation.
+    """
+    daily = klines_close.resample("1D").last().dropna()
+    ret = np.log(daily).diff()
+    flags, worst = {}, {}
+    rv = ret.values
+    idx = ret.index.values
+    for t in entry_dates:
+        lo = np.datetime64(t)
+        hi = np.datetime64(t + pd.Timedelta(days=horizon_days))
+        w = rv[(idx > lo) & (idx <= hi)]
+        if w.size == 0:
+            continue
+        flags[t] = bool(w.min() <= daily_drop)
+        worst[t] = float(w.min())
+    return pd.Series(flags, name="crash"), pd.Series(worst, name="worst_day")
+
+
+def split_by_mask(panel, mask, step_days=30):
+    """Short-variance and short-vol stats for entries where mask is True / False."""
+    g = monthly_grid(panel, step_days)
+    pnl_var = (g["dvol"] ** 2 - g["rv_fwd"] ** 2) / 1e4
+    pnl_vol = g["dvol"] - g["rv_fwd"]
+    m = mask.reindex(g.index)
+    out = {}
+    for label, sel in [("true", m == True), ("false", m == False)]:  # noqa: E712
+        out[label] = {
+            "n": int(sel.sum()),
+            "mean_var": float(pnl_var[sel].mean()),
+            "mean_vol": float(pnl_vol[sel].mean()),
+            "sharpe_var": _stats(pnl_var[sel])["sharpe_ann"],
+            "hit": float((pnl_var[sel] > 0).mean()),
+        }
+    return out
+
+
+def vol_regime_split(panel, step_days=30, n_bins=3):
+    """Split positions by entry-time DVOL tercile (cheap vs expensive implied).
+
+    Tests whether the premium is earned by selling *expensive* implied vol — i.e.
+    is the carry bigger when DVOL is high, or is high DVOL just correctly pricing
+    the crash that follows?
+    """
+    g = monthly_grid(panel, step_days)
+    pnl_var = (g["dvol"] ** 2 - g["rv_fwd"] ** 2) / 1e4
+    pnl_vol = g["dvol"] - g["rv_fwd"]
+    bins = pd.qcut(g["dvol"], n_bins, labels=["low", "mid", "high"])
+    out = {}
+    for label in ("low", "mid", "high"):
+        sel = bins == label
+        out[label] = {
+            "n": int(sel.sum()),
+            "mean_dvol": float(g["dvol"][sel].mean()),
+            "mean_var": float(pnl_var[sel].mean()),
+            "mean_vol": float(pnl_vol[sel].mean()),
+            "sharpe_var": _stats(pnl_var[sel])["sharpe_ann"],
+        }
+    return out
+
+
+def sharpe_bootstrap_ci(pnl, n_boot=10000, alpha=0.05, seed=0):
+    """Percentile bootstrap CI for the annualised Sharpe of an iid P&L series."""
+    pnl = np.asarray(pnl.dropna())
+    rng = np.random.default_rng(seed)
+    n = len(pnl)
+    s = np.empty(n_boot)
+    for i in range(n_boot):
+        b = pnl[rng.integers(0, n, n)]
+        sd = b.std(ddof=1)
+        s[i] = (b.mean() / sd) * np.sqrt(PERIODS_PER_YEAR) if sd > 0 else np.nan
+    lo, hi = np.nanpercentile(s, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    return float(lo), float(hi)
+
+
+def subsample(panel, cutoff="2023-01-01", step_days=30):
+    """Short-variance stats on the early vs late subsample (regime stability)."""
+    g = monthly_grid(panel, step_days)
+    pnl_var = (g["dvol"] ** 2 - g["rv_fwd"] ** 2) / 1e4
+    out = {}
+    for label, sel in [("early", g.index < cutoff), ("late", g.index >= cutoff)]:
+        st = _stats(pnl_var[sel])
+        lo, hi = sharpe_bootstrap_ci(pnl_var[sel])
+        out[label] = {
+            "n": st["n"], "mean": st["mean"], "sharpe_ann": st["sharpe_ann"],
+            "sharpe_lo": lo, "sharpe_hi": hi,
+            "worst_period": st["worst_period"], "hit": st["hit_rate"],
+        }
+    return out

@@ -57,13 +57,30 @@ premium. Sharpe and worst tail drawdown reported together, per pre-registration:
 this is harvestable carry *with* a fat left tail, i.e. partly crash compensation.
 See `paper/figures/short_variance_pnl.png` (worst drawdown is the May-2021 entry).
 
+### Crash decomposition and stability (`run_conditioning.py`)
+The premium is **not uniform** — and BTC and ETH diverge sharply:
+
+- **In-window crash split** (a ≤−10% spot day during the held month): ETH gives
+  the premium *back* in crash months (mean −0.07, Sharpe −0.32, hit 41%); **BTC
+  holds it** (still +0.15 mean, though Sharpe falls 2.5→0.9 and hit 80%→56%).
+- **Vol regime:** carry is concentrated in the **high-DVOL tercile** (BTC Sharpe
+  3.2 vs 0.1 in the low tercile; ETH similar). You are paid only for selling
+  *expensive* implied vol.
+- **Subsample stability:** BTC survives into the calm period (late Sharpe 1.70,
+  95% CI [0.57, 3.29], excludes 0). **ETH does not** — both subsamples' Sharpe
+  CIs include 0. So BTC looks like a harvestable premium; ETH is closer to crash
+  compensation that is not reliably distinguishable from zero.
+
+> Caveat: the high-DVOL tercile and the early (2021–22) subsample overlap heavily,
+> so the regime and early-sample results are partly the *same* observations, not
+> independent evidence. See `paper/figures/crash_decomposition.png`.
+
 ## Next
-- **Refine the crash conditioner:** drawdown-from-ATH is too persistent in crypto
-  (BTC sits below peak 43/64 months) to isolate crash entries — switch to a
-  realised-vol regime or ex-post in-window-crash split.
+- **Costs on the strategy:** option bid-ask / slippage haircut; report after-cost
+  Sharpe with the tail intact.
 - **Straddle robustness layer:** delta-hedged short straddle from the live Deribit
   surface, to add hedge-frictions realism on top of the variance-swap result.
-- Term structure (short vs long expiries) from the live option surface.
+- LaTeX writeup, `tests/`, economic mechanism (jump risk, funding), term structure.
 
 ## Layout
 ```
