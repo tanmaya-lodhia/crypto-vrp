@@ -75,9 +75,27 @@ The premium is **not uniform** — and BTC and ETH diverge sharply:
 > so the regime and early-sample results are partly the *same* observations, not
 > independent evidence. See `paper/figures/crash_decomposition.png`.
 
+### Transaction costs (`measure_spread.py`, `run_costs.py`)
+Cost is modelled as an entry haircut (sell implied at DVOL − c, hold to expiry —
+cross the option spread once). The anchor is measured, not assumed: live ~30-day
+ATM round-trip spreads are **BTC ≈ 0.8, ETH ≈ 2.0 vol points** (ETH ~2× wider).
+
+| | measured spread | late-sample breakeven | survives? |
+|---|---|---|---|
+| BTC | 0.8 | **4.8** vol pts | yes, ~6× margin (late Sharpe ≈1.5 at cost) |
+| ETH | 2.0 | **1.6** vol pts | **no** — spread exceeds breakeven, late P&L < 0 |
+
+This is the third independent leg of the asymmetry: ETH fails on subsample
+stability, crash behaviour, *and* its own measured spread; BTC passes all three.
+See `paper/figures/cost_sensitivity.png`.
+
+> Caveat: entry-cost-only is *favourable* — it ignores rolling and the spot
+> delta-hedge bleed, so even BTC's margin is an upper bound. The delta-hedged
+> straddle layer (next) stress-tests this. 2026 spreads also understate the
+> thinner 2021-22 book, but the verdict is drawn on the late sample where current
+> quotes are most representative.
+
 ## Next
-- **Costs on the strategy:** option bid-ask / slippage haircut; report after-cost
-  Sharpe with the tail intact.
 - **Straddle robustness layer:** delta-hedged short straddle from the live Deribit
   surface, to add hedge-frictions realism on top of the variance-swap result.
 - LaTeX writeup, `tests/`, economic mechanism (jump risk, funding), term structure.

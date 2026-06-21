@@ -175,6 +175,65 @@ def sharpe_bootstrap_ci(pnl, n_boot=10000, alpha=0.05, seed=0):
     return float(lo), float(hi)
 
 
+# ---------------------------------------------------------------------------
+# Transaction costs. A short variance / straddle position held to expiry crosses
+# the option bid-ask once, on entry: you sell implied at the bid, DVOL - c vol
+# points, and settle at realised at maturity (no exit trade). Measured live ATM
+# round-trip spreads are ~0.8 (BTC) / ~1.5-2.0 (ETH) vol pts; a full strip and
+# the thinner 2021-22 book make the effective c larger, so we sweep a range.
+# ---------------------------------------------------------------------------
+
+def after_cost_pnl(panel, cost_volpts, step_days=30):
+    """Short-var and short-vol P&L after an entry haircut of `cost_volpts`."""
+    g = monthly_grid(panel, step_days)
+    sell_iv = (g["dvol"] - cost_volpts).clip(lower=0)
+    pnl_var = (sell_iv ** 2 - g["rv_fwd"] ** 2) / 1e4
+    pnl_vol = sell_iv - g["rv_fwd"]
+    return pnl_var.rename("pnl_var"), pnl_vol.rename("pnl_vol")
+
+
+def after_cost_stats(panel, cost_volpts, step_days=30, cutoff="2023-01-01"):
+    """Full- and late-sample short-variance stats at a given entry cost."""
+    pnl_var, pnl_vol = after_cost_pnl(panel, cost_volpts, step_days)
+    full = _stats(pnl_var)
+    late = _stats(pnl_var[pnl_var.index >= cutoff])
+    lo, hi = sharpe_bootstrap_ci(pnl_var[pnl_var.index >= cutoff])
+    return {
+        "cost": cost_volpts,
+        "mean_vol": float(pnl_vol.mean()),
+        "full_mean": full["mean"], "full_sharpe": full["sharpe_ann"],
+        "late_mean": late["mean"], "late_sharpe": late["sharpe_ann"],
+        "late_sharpe_lo": lo, "late_sharpe_hi": hi,
+        "worst": full["worst_period"],
+    }
+
+
+def breakeven_cost(panel, sample="full", step_days=30, cutoff="2023-01-01"):
+    """Entry cost (vol pts) at which mean short-variance P&L hits zero.
+
+    Solved on the chosen sample; this is the spread a seller could pay before the
+    average premium is gone. Compare it to the measured ~0.8/2.0 vol-pt spreads.
+    """
+    g = monthly_grid(panel, step_days)
+    if sample == "late":
+        g = g[g.index >= cutoff]
+    dvol, rv = g["dvol"].values, g["rv_fwd"].values
+
+    def mean_var(c):
+        return ((np.clip(dvol - c, 0, None) ** 2 - rv ** 2) / 1e4).mean()
+
+    lo, hi = 0.0, float(dvol.max())
+    if mean_var(lo) <= 0:
+        return 0.0
+    for _ in range(60):  # bisection
+        mid = 0.5 * (lo + hi)
+        if mean_var(mid) > 0:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def subsample(panel, cutoff="2023-01-01", step_days=30):
     """Short-variance stats on the early vs late subsample (regime stability)."""
     g = monthly_grid(panel, step_days)
