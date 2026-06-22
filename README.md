@@ -131,10 +131,15 @@ Build: `cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex ma
 ## Next (writeup polish, not new risk)
 - **Verify crypto-specific citations** in `references.bib` (marked `VERIFY`) against
   a real lit search; the equity/econometrics cites are solid.
-- `tests/` for the pricing/RV/regression code (the one structural gap vs the
-  impact-diffusivity repo).
 - Optional: 5-minute realised-vol robustness pass; forward alt-coin surface
   collector to seed the true cross-section (future paper).
+
+## Tests
+`pytest` (25 tests, ~2s): `python -m pytest`. Known-answer coverage of the BS
+pricing/greeks and delta-hedged straddle (`test_options.py`), realised-vol
+recovery on a constant-vol series (`test_rv.py`), MZ coefficient recovery and the
+HAC-vs-OLS overlap correction (`test_regression.py`), and the grid / crash
+conditioner / cost-breakeven / bootstrap-CI logic (`test_strategy.py`).
 
 ## Layout
 ```
