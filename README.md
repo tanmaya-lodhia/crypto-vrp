@@ -141,7 +141,16 @@ p=0.003). Magnitude is estimator-sensitive; the ranking is not. See
 Daily snapshot of the live Deribit surface for the liquid alts (SOL, XRP, AVAX,
 TRX) plus BTC/ETH controls, writing raw per-instrument IV and a ~30-day ATM
 IV/spread summary under `data/`. No free *historical* alt IV exists, so run this
-daily (cron) to accumulate the dataset a future cross-section paper needs.
+daily to accumulate the dataset a future cross-section paper needs.
+
+Scheduled on this machine as a Windows task `CryptoVRP-SurfaceSnapshot` (daily
+12:00 local, `StartWhenAvailable` so a missed run fires on next wake; logs to
+`data/collector.log`). Manage it with:
+```
+Get-ScheduledTaskInfo -TaskName CryptoVRP-SurfaceSnapshot   # last run / result
+Start-ScheduledTask    -TaskName CryptoVRP-SurfaceSnapshot   # run now
+Unregister-ScheduledTask -TaskName CryptoVRP-SurfaceSnapshot # remove
+```
 
 ## Next (writeup polish, not new risk)
 - Final eyeball of the `references.bib` crypto cites is done (Crossref-verified:
