@@ -23,18 +23,23 @@ def hourly_log_returns(klines):
     return np.log(klines["close"]).diff().dropna().rename("ret")
 
 
-def realised_vol_forward(returns, horizon_days=30, min_coverage=0.8):
+def realised_vol_forward(returns, horizon_days=30, min_coverage=0.8,
+                         periods_per_year=HOURS_PER_YEAR, bars_per_day=24):
     """Annualised realised vol over the *forward* window [t, t+horizon_days].
 
     Indexed by UTC date t. For each calendar day with a return observation we
-    take all hourly returns in (t, t+horizon] and annualise. Days whose window
-    has less than `min_coverage` of the expected hourly bars are dropped (NaN)
-    so thin/again-incomplete windows do not contaminate the estimate.
+    take all returns in (t, t+horizon] and annualise. Days whose window has less
+    than `min_coverage` of the expected bars are dropped (NaN) so thin/incomplete
+    windows do not contaminate the estimate.
+
+    Defaults assume hourly bars (24 per day, 8760 per year). For the realised-vol
+    robustness check the function also accepts finer sampling, e.g. 5-minute bars
+    with `periods_per_year = 365*24*12` and `bars_per_day = 24*12`.
     """
     r2 = (returns ** 2)
     # daily index of available days
     days = pd.Series(returns.index.normalize().unique()).sort_values()
-    expected = horizon_days * 24
+    expected = horizon_days * bars_per_day
     out = {}
     r2_idx = r2.index.values
     r2_val = r2.values
@@ -46,7 +51,7 @@ def realised_vol_forward(returns, horizon_days=30, min_coverage=0.8):
         if n < min_coverage * expected:
             continue
         mean_sq = r2_val[mask].mean()
-        out[t] = 100.0 * np.sqrt(mean_sq * HOURS_PER_YEAR)
+        out[t] = 100.0 * np.sqrt(mean_sq * periods_per_year)
     return pd.Series(out, name="rv_fwd").sort_index()
 
 

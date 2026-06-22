@@ -498,6 +498,45 @@ ETH & $0.87$ & $-0.83$ & $0.74$ & $[-0.30,\ 2.05]$ \\
     \label{fig:straddle}
 \end{figure}
 
+\subsection{Robustness: the realized-volatility estimator}
+\label{sec:rvrobust}
+
+The realized leg is built from hourly returns, which is coarser than the
+five-minute sampling standard in the equity realized-volatility literature.
+Coarser sampling misses sub-hourly variation and so understates realized
+volatility, mechanically overstating the premium; five-minute sampling is less
+biased in this direction, though it can be inflated by microstructure noise, so
+the truth is bracketed between the two. We rebuild the forward realized
+volatility from five-minute bars and re-run the regression and the strategy
+(Table~\ref{tab:rvrobust}). Two things are robust and one is not. The premium
+remains positive and the slope remains below one for both assets, and the
+Bitcoin-over-Ethereum ranking holds---indeed Ethereum is \emph{weaker} at five
+minutes, reinforcing the central result. But the premium shrinks by roughly a
+third under the finer estimator, so its magnitude should be read as
+estimator-dependent rather than precise; and Ethereum's joint unbiasedness null
+is no longer rejected at five minutes ($p = 0.27$), whereas Bitcoin's still is
+($p = 0.003$). Ethereum's forecast-bias result is thus fragile to the realized
+estimator, a further respect in which its premium is the marginal one.
+
+\begin{table}[H]
+\centering
+\caption{Realized-vol estimator robustness. MZ regression and short-variance
+strategy with the forward realized leg built from hourly versus five-minute bars.
+Premium in annualized volatility points; joint null $a=0,\ b=1$.}
+\label{tab:rvrobust}
+\small
+\begin{tabular}{llccccc}
+\toprule
+ & RV & $a$ & $b$ (NW se) & $p$ joint & premium & Sharpe \\
+\midrule
+BTC & hourly  & $12.93$ & $0.653\ (0.079)$ & $<0.001$ & $8.33$ & $1.75$ \\
+BTC & 5-min   & $10.05$ & $0.744\ (0.105)$ & $0.003$  & $5.64$ & $1.11$ \\
+ETH & hourly  & $16.90$ & $0.704\ (0.099)$ & $0.007$  & $5.37$ & $0.80$ \\
+ETH & 5-min   & $12.61$ & $0.790\ (0.130)$ & $0.266$  & $3.16$ & $0.31$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % ══════════════════════════════════════════════════════════════════════════════
 \section{Interpretation: systematic versus idiosyncratic}
 \label{sec:interpretation}
@@ -543,9 +582,10 @@ cross-sectional test, and awaits the forward-collected alt-coin surfaces it woul
 require. The non-overlapping monthly samples are small ($n=64$ overall, $42$
 late), so the bootstrap intervals are wide and Bitcoin's late-sample
 significance under full frictions is marginal; we report this rather than lean on
-it. Realized volatility is built from hourly returns, which is coarser than the
-five-minute sampling common in the equity literature and may bias the realized
-leg; a higher-frequency robustness pass is left to future work. The straddle
+it. The premium's magnitude is sensitive to the realized-volatility estimator: the
+five-minute robustness pass of Section~\ref{sec:rvrobust} shrinks it by about a
+third and removes the significance of Ethereum's forecast bias, though the sign,
+the sub-unit slope, and the Bitcoin-over-Ethereum ranking all survive. The straddle
 model uses Black--Scholes deltas at the entry implied volatility with zero rates
 and a spot-struck strike, abstracting from the smile, funding, and intraday
 rehedging; measured spreads are current and understate the historical book. None

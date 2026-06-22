@@ -128,9 +128,24 @@ distinction — BTC behaves like the index (harvestable), ETH like a high-beta
 single name (crash compensation), with measured liquidity the proposed gate.
 Build: `cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main`.
 
+### Realised-vol estimator robustness (`run_rv_robustness.py`)
+Rebuilding forward RV from 5-minute bars (`CRYPTO_VRP_INTERVAL=5m
+download_binance_klines.py`) instead of hourly: the premium and sub-one slope
+survive for both assets and the BTC≫ETH ranking holds (ETH is *weaker* at 5-min).
+But the premium shrinks ~⅓ — hourly understates RV and overstates the premium —
+and ETH's forecast-bias joint null is no longer rejected at 5-min (p=0.27, vs BTC
+p=0.003). Magnitude is estimator-sensitive; the ranking is not. See
+`results/rv_robustness.md`.
+
+### Forward surface collector (`collect_surface.py`)
+Daily snapshot of the live Deribit surface for the liquid alts (SOL, XRP, AVAX,
+TRX) plus BTC/ETH controls, writing raw per-instrument IV and a ~30-day ATM
+IV/spread summary under `data/`. No free *historical* alt IV exists, so run this
+daily (cron) to accumulate the dataset a future cross-section paper needs.
+
 ## Next (writeup polish, not new risk)
-- **Verify crypto-specific citations** in `references.bib` (marked `VERIFY`) against
-  a real lit search; the equity/econometrics cites are solid.
+- Final eyeball of the `references.bib` crypto cites is done (Crossref-verified:
+  Alexander–Imeraj 2023 = Quant. Finance 23(5):799–817).
 - Optional: 5-minute realised-vol robustness pass; forward alt-coin surface
   collector to seed the true cross-section (future paper).
 

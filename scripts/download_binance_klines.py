@@ -22,7 +22,7 @@ import zipfile
 import urllib.request
 from datetime import date, timedelta
 
-INTERVAL = "1h"
+INTERVAL = os.environ.get("CRYPTO_VRP_INTERVAL", "1h")  # 1h default; 5m for the RV robustness pass
 MBASE = "https://data.binance.vision/data/spot/monthly/klines"
 DBASE = "https://data.binance.vision/data/spot/daily/klines"
 OUT = os.path.join(os.path.dirname(__file__), "..", "data")
@@ -106,9 +106,12 @@ def write_csv(symbol, rows):
 
 
 def main():
+    global INTERVAL
     if len(sys.argv) > 1:
         symbols = [sys.argv[1].upper()]
         start = sys.argv[2] if len(sys.argv) > 2 else START_DEFAULT
+        if len(sys.argv) > 3:
+            INTERVAL = sys.argv[3]
     else:
         symbols, start = ["BTCUSDT", "ETHUSDT"], START_DEFAULT
     for sym in symbols:
