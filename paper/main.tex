@@ -80,12 +80,15 @@
         is given back in crashes, its recent-sample Sharpe confidence intervals
         include zero, and its measured spread exceeds the breakeven cost. A
         delta-hedged short-straddle backtest with both option and hedging
-        frictions confirms the ranking. We read the contrast through the equity
-        stylized fact that the variance risk premium is concentrated in
-        systematic rather than idiosyncratic volatility: Bitcoin behaves like
-        the market index, Ethereum like a high-beta single name, with liquidity
-        the proposed gate. Throughout we pre-register the key tests and report
-        Sharpe ratios alongside their tail drawdowns.
+        frictions, which models rather than observes option prices and so we read
+        as supportive, points the same way. The contrast is consistent with the
+        equity stylized fact that the variance risk premium is concentrated in
+        systematic rather than idiosyncratic volatility---Bitcoin in the role of
+        the market index, Ethereum that of a high-beta single name, with liquidity
+        the proposed gate---though we do not directly identify the volatility
+        channel and offer this as an interpretation rather than a test. Throughout
+        we pre-register the key tests and report Sharpe ratios alongside their
+        tail drawdowns.
     \end{abstract}
 \end{titlepage}
 \setcounter{page}{1}
@@ -457,7 +460,11 @@ the realistic, path-dependent analogue of the variance premium: it earns theta
 priced at implied volatility and pays realized gamma, net of hedging slippage,
 and is normalized by entry spot so the two assets are comparable. This is the
 classical delta-hedged-gains object of \citet{bakshi2003} and relates to the
-expected option returns of \citet{coval2001}.
+expected option returns of \citet{coval2001}. Because it replaces observed option
+prices with a Black--Scholes model at a single at-the-money implied volatility, it
+abstracts from the pronounced smile of crypto options and should be read as
+supportive evidence rather than independent confirmation; the variance-swap
+results, which use the observed implied level directly, remain the primary test.
 
 Under both frictions (Table~\ref{tab:straddle}, Figure~\ref{fig:straddle})
 Bitcoin's full-sample Sharpe is $1.62$ and it stays positive through crash
@@ -465,7 +472,7 @@ months, but its late-sample Sharpe confidence interval $[-0.00, 2.77]$ just
 touches zero; the recent-only evidence is suggestive rather than decisive, and
 the late sample contains only $42$ monthly observations. Ethereum loses in crash
 months (Sharpe $-0.83$) and its late-sample interval $[-0.30, 2.05]$ comfortably
-includes zero. The straddle thus confirms the ranking from the variance-swap
+includes zero. The straddle thus supports the ranking from the variance-swap
 tests while correctly tempering Bitcoin's optimistic entry-cost-only margin: the
 cumulative-P\&L paths show Bitcoin grinding upward through 2023--26 while
 Ethereum flattens from around 2024.
@@ -547,20 +554,27 @@ premium had made look alike. Bitcoin's premium survives all four: it holds
 through crash months, persists into the calm late sample, and clears its measured
 spread by a wide margin. Ethereum's survives none: it is surrendered in crashes,
 its recent-sample Sharpe intervals include zero, and its measured spread exceeds
-its breakeven cost. The delta-hedged straddle reproduces the ordering under
+its breakeven cost. The delta-hedged straddle supports the same ordering under
 realistic frictions.
 
-We read this through the equity stylized fact that the variance risk premium is a
-premium on \emph{systematic}, not idiosyncratic, volatility
+This pattern is consistent with the equity stylized fact that the variance risk
+premium is a premium on \emph{systematic}, not idiosyncratic, volatility
 \citep{bakshi2003, carr2009, bollerslev2009}: the index commands a large premium
 because its volatility is priced market-wide risk, while individual names, whose
-volatility is mostly diversifiable, command little or none after costs. Bitcoin
-is the natural systematic asset of the crypto market---the reference against which
-the asset class moves---and behaves like the index: a harvestable premium that is
-compensation for bearing market-wide volatility risk yet survives the tail.
-Ethereum behaves like a high-beta single name: a premium that looks positive
-unconditionally but is, on inspection, crash compensation that does not survive
-its own transaction costs.
+volatility is mostly diversifiable, command little or none after costs. Bitcoin,
+the natural systematic asset of the crypto market---the reference against which
+the asset class moves---plays the role of the index here: a harvestable premium
+that survives the tail. Ethereum plays that of a high-beta single name: a premium
+that looks positive unconditionally but is, on inspection, crash compensation that
+does not survive its own transaction costs. We stress that this is an
+interpretation imported from the equity literature, not a result we establish: we
+document that the BTC premium is stronger and more robust than the ETH premium,
+but we do not directly decompose either into systematic and idiosyncratic
+volatility channels. Such a decomposition would require a market-wide crypto
+volatility factor and an instrument for each asset's exposure to it, which the
+two-asset, free-data setting here does not support; we leave it to future work and
+read the present evidence as consistent with, rather than confirming, the
+systematic-versus-idiosyncratic account.
 
 We propose liquidity as the gating mechanism, and it is directly visible in our
 data rather than merely asserted: the single fact that flips Ethereum's recent
@@ -582,7 +596,11 @@ cross-sectional test, and awaits the forward-collected alt-coin surfaces it woul
 require. The non-overlapping monthly samples are small ($n=64$ overall, $42$
 late), so the bootstrap intervals are wide and Bitcoin's late-sample
 significance under full frictions is marginal; we report this rather than lean on
-it. The premium's magnitude is sensitive to the realized-volatility estimator: the
+it. The five-year span, moreover, covers essentially a single crypto cycle---the
+2021 boom, the 2022 deleveraging, and the subsequent recovery---so the
+early/late split tests stability across phases of one regime rather than across
+independent regimes, and the premium's persistence through, say, a prolonged
+low-volatility regime remains untested. The premium's magnitude is sensitive to the realized-volatility estimator: the
 five-minute robustness pass of Section~\ref{sec:rvrobust} shrinks it by about a
 third and removes the significance of Ethereum's forecast bias, though the sign,
 the sub-unit slope, and the Bitcoin-over-Ethereum ranking all survive. The straddle
@@ -601,10 +619,12 @@ both Bitcoin and Ethereum, and on average both carry a positive variance risk
 premium. But the average conceals the economically important fact. Conditioned on
 crashes, regime, subsample, and measured transaction costs, Bitcoin's premium is
 harvestable carry that survives its tail, while Ethereum's is crash compensation
-that does not survive its own spread. The contrast mirrors the equity distinction
-between systematic and idiosyncratic variance risk, with liquidity the visible
-gate: Bitcoin is the crypto market's index, Ethereum a high-beta name. The
-practical lesson is the one the pre-registration was designed to enforce---a
+that does not survive its own spread. The contrast is consistent with the equity
+distinction between systematic and idiosyncratic variance risk, with liquidity the
+visible gate---Bitcoin in the role of the crypto market's index, Ethereum that of
+a high-beta name---though we offer this as interpretation rather than a channel we
+identify. The practical lesson is the one the pre-registration was designed to
+enforce---a
 short-volatility Sharpe ratio is meaningful only when reported next to the
 drawdown that pays for it.
 
