@@ -68,24 +68,24 @@
         overlap-robust standard errors rejects forecast unbiasedness for both
         assets: implied volatility over-responds, with slopes of $0.65$ (BTC)
         and $0.70$ (ETH) against a null of one. The premium is positive on
-        average---implied exceeds realized by $8.3$ and $5.4$ annualized
-        volatility points---and a short-variance strategy earns it. But the
+        average (implied exceeds realized by $8.3$ and $5.4$ annualized
+        volatility points), and a short-variance strategy earns it. But the
         premium is not uniform, and the two assets diverge sharply under four
         independent tests. Conditioning on whether a crash actually landed in
         the holding window, on the entry volatility regime, on an early/late
         subsample, and on transaction costs anchored to measured order-book
         spreads, Bitcoin's premium survives every cut: it persists into the
         calmer recent period, holds through crash months, and clears its
-        measured spread with a wide margin. Ethereum's does none of these---it
+        measured spread with a wide margin. Ethereum's does none of these: it
         is given back in crashes, its recent-sample Sharpe confidence intervals
         include zero, and its measured spread exceeds the breakeven cost. A
         delta-hedged short-straddle backtest with both option and hedging
         frictions, which models rather than observes option prices and so we read
         as supportive, points the same way. The contrast is consistent with the
         equity stylized fact that the variance risk premium is concentrated in
-        systematic rather than idiosyncratic volatility---Bitcoin in the role of
+        systematic rather than idiosyncratic volatility (Bitcoin in the role of
         the market index, Ethereum that of a high-beta single name, with liquidity
-        the proposed gate---though we do not directly identify the volatility
+        the proposed gate), though we do not directly identify the volatility
         channel and offer this as an interpretation rather than a test. Throughout
         we pre-register the key tests and report Sharpe ratios alongside their
         tail drawdowns.
@@ -124,11 +124,11 @@ premium in isolation, we run a head-to-head comparison of the two assets and ask
 not merely whether a premium exists but whether it is \emph{harvestable}.
 
 This paper poses two questions of the two crypto assets for which deep, free
-implied-volatility history exists---Bitcoin and Ethereum---and answers them with
+implied-volatility history exists (Bitcoin and Ethereum) and answers them with
 a deliberately adversarial battery. First: is implied volatility a biased
 forecast of realized volatility? Second, and the heart of the paper: if there is
 a premium, is it harvestable alpha or simply compensation for bearing crash
-risk---picking up pennies in front of a steamroller?
+risk, picking up pennies in front of a steamroller?
 
 The distinction matters because a positive average premium is consistent with
 both stories. A strategy that sells variance can show a high Sharpe ratio in
@@ -143,8 +143,8 @@ We make three contributions. First, we establish the basic forecast-efficiency
 and premium facts for crypto on a five-year, two-asset panel built entirely from
 free public data, with overlap-robust inference appropriate to the
 thirty-day-ahead horizon (Sections~\ref{sec:data}--\ref{sec:premium}). Second,
-we decompose the premium along four independent dimensions---realized crash
-incidence, implied-volatility regime, subsample, and transaction cost---and show
+we decompose the premium along four independent dimensions (realized crash
+incidence, implied-volatility regime, subsample, and transaction cost) and show
 that Bitcoin and Ethereum, which look similar on the average premium, separate
 cleanly: Bitcoin's premium is harvestable on every cut and Ethereum's on none
 (Sections~\ref{sec:decomp}--\ref{sec:costs}). Third, we read this contrast
@@ -263,7 +263,7 @@ Averaged over the sample, implied exceeds realized volatility by $8.3$ points fo
 Bitcoin and $5.4$ for Ethereum, and the premium is positive on $75.6\%$ and
 $66.6\%$ of days respectively. Figure~\ref{fig:ivrv} shows the two series: implied
 volatility rides persistently above subsequent realized volatility, with the gap
-turning sharply negative in volatility spikes---the visual statement of a premium
+turning sharply negative in volatility spikes, the visual statement of a premium
 that is collected most of the time and surrendered in bursts.
 
 \begin{figure}[H]
@@ -365,8 +365,8 @@ Sorting entries into terciles of \dvol{} at entry, the premium for both assets i
 concentrated almost entirely in the high-implied tercile (Bitcoin Sharpe $3.18$
 in the top tercile against $0.06$ in the bottom; Ethereum similarly). One is paid
 to sell volatility only when volatility is expensive. We flag, however, that the
-high-\dvol{} tercile and the early part of the sample overlap heavily---2021--22
-was the high-volatility era---so this regime result and the subsample result
+high-\dvol{} tercile and the early part of the sample overlap heavily (2021--22
+was the high-volatility era), so this regime result and the subsample result
 below are partly the same observations rather than independent evidence.
 
 \paragraph{Subsample stability.}
@@ -406,8 +406,7 @@ holds to expiry. The first-order cost a real seller pays is the option bid--ask
 crossed on entry. Rather than assume a number we measure it: from the live
 Deribit order book we take the round-trip implied-volatility spread of the
 near-the-money strip at the expiry closest to thirty days, obtaining roughly
-$0.8$ volatility points for Bitcoin and $2.0$ for Ethereum---Ethereum's market is
-about twice as wide. These are 2026 quotes and so understate the thinner
+$0.8$ volatility points for Bitcoin and $2.0$ for Ethereum, about twice as wide. These are 2026 quotes and so understate the thinner
 2021--22 book; we therefore draw the cost verdict on the late sample, where
 current spreads are most representative.
 
@@ -415,7 +414,7 @@ Modelling the cost as an entry haircut (sell implied at $\dvol_t - c$, hold to
 expiry, cross the spread once), Table~\ref{tab:costs} reports the breakeven cost
 at which the mean premium vanishes. The asymmetry is decisive
 (Figure~\ref{fig:cost}). Bitcoin's late-sample breakeven of $4.8$ volatility
-points sits far above its measured spread of $0.8$---a margin of roughly six
+points sits far above its measured spread of $0.8$, a margin of roughly six
 times. Ethereum's late-sample breakeven of $1.6$ lies \emph{below} its measured
 spread of $2.0$: once the seller pays the spread they would actually face, the
 recent-regime premium is gone. The full-sample Ethereum figure survives only
@@ -517,7 +516,7 @@ the truth is bracketed between the two. We rebuild the forward realized
 volatility from five-minute bars and re-run the regression and the strategy
 (Table~\ref{tab:rvrobust}). Two things are robust and one is not. The premium
 remains positive and the slope remains below one for both assets, and the
-Bitcoin-over-Ethereum ranking holds---indeed Ethereum is \emph{weaker} at five
+Bitcoin-over-Ethereum ranking holds; indeed Ethereum is \emph{weaker} at five
 minutes, reinforcing the central result. But the premium shrinks by roughly a
 third under the finer estimator, so its magnitude should be read as
 estimator-dependent rather than precise; and Ethereum's joint unbiasedness null
@@ -548,8 +547,8 @@ ETH & 5-min   & $12.61$ & $0.790\ (0.130)$ & $0.266$  & $3.16$ & $0.31$ \\
 \section{Interpretation: systematic versus idiosyncratic}
 \label{sec:interpretation}
 
-Four independent tests---realized crash incidence, volatility regime, subsample
-stability, and measured-spread breakeven---separate two assets that the average
+Four independent tests (realized crash incidence, volatility regime, subsample
+stability, and measured-spread breakeven) separate two assets that the average
 premium had made look alike. Bitcoin's premium survives all four: it holds
 through crash months, persists into the calm late sample, and clears its measured
 spread by a wide margin. Ethereum's survives none: it is surrendered in crashes,
@@ -562,8 +561,8 @@ premium is a premium on \emph{systematic}, not idiosyncratic, volatility
 \citep{bakshi2003, carr2009, bollerslev2009}: the index commands a large premium
 because its volatility is priced market-wide risk, while individual names, whose
 volatility is mostly diversifiable, command little or none after costs. Bitcoin,
-the natural systematic asset of the crypto market---the reference against which
-the asset class moves---plays the role of the index here: a harvestable premium
+the natural systematic asset of the crypto market (the reference against which
+the asset class moves), plays the role of the index here: a harvestable premium
 that survives the tail. Ethereum plays that of a high-beta single name: a premium
 that looks positive unconditionally but is, on inspection, crash compensation that
 does not survive its own transaction costs. We stress that this is an
@@ -582,8 +581,8 @@ verdict from positive to negative is that its measured option spread is twice
 Bitcoin's and exceeds its breakeven cost. In this reading the variance premium is
 harvestable only where the option market is liquid enough that a seller keeps
 more than the spread, which in crypto today means Bitcoin and, marginally,
-Ethereum. The prediction extends naturally to less liquid coins---wider spreads,
-no harvestable premium---though as noted we cannot yet test it.
+Ethereum. The prediction extends naturally to less liquid coins (wider spreads,
+no harvestable premium), though as noted we cannot yet test it.
 
 % ══════════════════════════════════════════════════════════════════════════════
 \section{Limitations}
@@ -596,8 +595,8 @@ cross-sectional test, and awaits the forward-collected alt-coin surfaces it woul
 require. The non-overlapping monthly samples are small ($n=64$ overall, $42$
 late), so the bootstrap intervals are wide and Bitcoin's late-sample
 significance under full frictions is marginal; we report this rather than lean on
-it. The five-year span, moreover, covers essentially a single crypto cycle---the
-2021 boom, the 2022 deleveraging, and the subsequent recovery---so the
+it. The five-year span covers essentially a single crypto cycle (the
+2021 boom, the 2022 deleveraging, and the subsequent recovery), so the
 early/late split tests stability across phases of one regime rather than across
 independent regimes, and the premium's persistence through, say, a prolonged
 low-volatility regime remains untested. The premium's magnitude is sensitive to the realized-volatility estimator: the
@@ -621,10 +620,10 @@ crashes, regime, subsample, and measured transaction costs, Bitcoin's premium is
 harvestable carry that survives its tail, while Ethereum's is crash compensation
 that does not survive its own spread. The contrast is consistent with the equity
 distinction between systematic and idiosyncratic variance risk, with liquidity the
-visible gate---Bitcoin in the role of the crypto market's index, Ethereum that of
-a high-beta name---though we offer this as interpretation rather than a channel we
+visible gate (Bitcoin in the role of the crypto market's index, Ethereum that of
+a high-beta name), though we offer this as interpretation rather than a channel we
 identify. The practical lesson is the one the pre-registration was designed to
-enforce---a
+enforce: a
 short-volatility Sharpe ratio is meaningful only when reported next to the
 drawdown that pays for it.
 
