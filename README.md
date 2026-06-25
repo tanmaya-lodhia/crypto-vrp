@@ -190,6 +190,11 @@ max-loss budget per cycle.
   Shared live fetchers now in `crypto_vrp/live.py`.
   > Inverse nuance the exact math captures: in a crash the BTC-denominated loss
   > *grows* as spot falls and your BTC collateral devalues at the same time.
+
+  Scheduled as Windows task `CryptoVRP-PaperTrade` (daily 12:05 local, logs to
+  `data/paper.log`), so the open→mark→settle lifecycle runs itself once the regime
+  turns elevated. Manage with `Get-ScheduledTaskInfo` / `Start-ScheduledTask` /
+  `Unregister-ScheduledTask -TaskName CryptoVRP-PaperTrade`.
 - **Phase 3 — live, tiny, defined-risk only:** after Phase 2 tracks clean across
   real cycles. Tooling only; you place every order.
 
