@@ -39,6 +39,59 @@ def straddle_delta(S, K, sigma, T):
     return 2 * norm.cdf(_d1(S, K, sigma, T)) - 1.0
 
 
+def bs_call(S, K, sigma, T):
+    """Black-Scholes call, r = 0."""
+    if T <= 0 or sigma <= 0:
+        return max(S - K, 0.0)
+    d1 = _d1(S, K, sigma, T)
+    d2 = d1 - sigma * np.sqrt(T)
+    return S * norm.cdf(d1) - K * norm.cdf(d2)
+
+
+def bs_put(S, K, sigma, T):
+    """Black-Scholes put, r = 0."""
+    if T <= 0 or sigma <= 0:
+        return max(K - S, 0.0)
+    d1 = _d1(S, K, sigma, T)
+    d2 = d1 - sigma * np.sqrt(T)
+    return K * norm.cdf(-d2) - S * norm.cdf(-d1)
+
+
+def iron_condor_pnl(path, sigma_atm, horizon_days=30, short_sigma=1.0,
+                    wing_sigma=2.0, skew=0.0):
+    """Held-to-expiry P&L of a *short* iron condor, per unit spot.
+
+    The deployable structure: sell a strangle ~`short_sigma` std out, buy
+    protective wings ~`wing_sigma` std out, hold to expiry. Strikes are set off
+    the ATM implied move; each leg is priced by Black--Scholes at a skew-adjusted
+    vol, iv(K) = sigma_atm * (1 - skew * ln(K/S0)), so a positive `skew` makes
+    out-of-the-money puts (K < S0) richer, the empirical crypto put skew. Pricing
+    the wings at flat ATM vol (skew = 0) understates their cost and flatters the
+    strategy, so `skew` is the key modelling lever and the result is suggestive,
+    not a clean backtest on observed prices.
+
+    Returns (pnl, credit, max_loss), all per unit spot. Loss is capped by the
+    wings -- this is defined risk by construction.
+    """
+    S0 = path[0]
+    ST = path[-1]
+    T = horizon_days / 365.0
+    mf = sigma_atm * np.sqrt(T)              # one-sigma move fraction
+    kp_s, kc_s = S0 * (1 - short_sigma * mf), S0 * (1 + short_sigma * mf)
+    kp_l, kc_l = S0 * (1 - wing_sigma * mf), S0 * (1 + wing_sigma * mf)
+
+    def vol(K):
+        return max(sigma_atm * (1 - skew * np.log(K / S0)), 1e-6)
+
+    credit = (bs_put(S0, kp_s, vol(kp_s), T) + bs_call(S0, kc_s, vol(kc_s), T)
+              - bs_put(S0, kp_l, vol(kp_l), T) - bs_call(S0, kc_l, vol(kc_l), T))
+    put_loss = min(max(kp_s - ST, 0.0), kp_s - kp_l)
+    call_loss = min(max(ST - kc_s, 0.0), kc_l - kc_s)
+    pnl = credit - put_loss - call_loss
+    max_loss = max(kp_s - kp_l, kc_l - kc_s) - credit
+    return pnl / S0, credit / S0, max_loss / S0
+
+
 def hedged_short_straddle_pnl(path, sigma, horizon_days=30, tc_bps=5.0,
                               iv_haircut=0.0):
     """Terminal P&L of a short, delta-hedged 1-month ATM straddle, per unit spot.

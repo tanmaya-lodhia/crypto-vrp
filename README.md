@@ -174,6 +174,14 @@ max-loss budget per cycle.
   Run: `python scripts/run_signal.py 10000 0.02` (capital, risk fraction).
   > Note: USD max-loss is a Phase-1 approximation (Deribit BTC options are
   > inverse-settled); made exact in the Phase-2 paper layer.
+- **Strategy backtest (`run_strategy_backtest.py`):** point-in-time rolling-threshold
+  regime timing (no look-ahead) + a modelled iron condor. The regime filter trades
+  only ~19% of months but with a conditional Sharpe ~3 and cuts max drawdown ~20×
+  (variance-swap maxDD −0.57 → −0.025); deployed Sharpe at constant size is *lower*
+  than always-on (idle capital), so its value is survivability and safe up-sizing,
+  not a fully-invested return boost. The defined-risk condor caps the tail but the
+  wings eat most of the carry (Sharpe ~0.4 deployed), the honest cost of not being
+  naked. Condor is modelled (BS + skew), so suggestive only.
 - **Phase 2 — paper trading (next):** simulate fills on live quotes, exact inverse
   P&L, track paper vs predicted.
 - **Phase 3 — live, tiny, defined-risk only:** after Phase 2 tracks clean.

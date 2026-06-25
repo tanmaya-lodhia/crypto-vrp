@@ -73,3 +73,26 @@ class TestHedgedStraddlePnl:
         haircut = options.hedged_short_straddle_pnl(path, sig, tc_bps=0.0, iv_haircut=0.02)
         assert costly < base
         assert haircut < base
+
+
+class TestIronCondor:
+    def test_flat_path_keeps_credit(self):
+        path = np.full(31, 100.0)
+        pnl, credit, max_loss = options.iron_condor_pnl(path, 0.6)
+        assert credit > 0
+        assert pnl == pytest.approx(credit, rel=1e-9)  # both legs expire worthless
+        assert max_loss > 0
+
+    def test_deep_crash_hits_defined_max_loss(self):
+        # spot collapses far below the long put: loss is capped at the defined max
+        path = np.concatenate([[100.0], np.full(30, 20.0)])
+        pnl, credit, max_loss = options.iron_condor_pnl(path, 0.6)
+        assert pnl == pytest.approx(-max_loss, abs=1e-9)
+
+    def test_loss_never_exceeds_defined_max(self):
+        rng = np.random.default_rng(7)
+        _, _, max_loss = options.iron_condor_pnl(np.full(31, 100.0), 0.6)
+        for _ in range(50):
+            path = 100.0 * np.exp(np.concatenate([[0], np.cumsum(rng.normal(0, 0.06, 30))]))
+            pnl = options.iron_condor_pnl(path, 0.6)[0]
+            assert pnl >= -max_loss - 1e-9
