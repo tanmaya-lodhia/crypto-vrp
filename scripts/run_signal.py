@@ -9,65 +9,14 @@ Usage: python run_signal.py [capital_usd] [risk_frac]
 """
 
 import os
-import re
 import csv
 import sys
-import json
-import time
-import math
-import urllib.request
 from datetime import datetime, timezone
 
-from crypto_vrp import signal as sig
+from crypto_vrp import live, signal as sig
 
-DERIBIT = "https://www.deribit.com/api/v2/public/"
-BINANCE = "https://api.binance.com/api/v3/klines"
 RESULTS = os.path.join(os.path.dirname(__file__), "..", "results")
 LOG = os.path.join(RESULTS, "signals.csv")
-NAME = re.compile(r"^BTC-(\d{1,2}[A-Z]{3}\d{2})-(\d+)-([CP])$")
-
-
-def deribit(path):
-    with urllib.request.urlopen(DERIBIT + path, timeout=30) as r:
-        return json.load(r)["result"]
-
-
-def dvol_history(days=720):
-    now = int(time.time() * 1000)
-    start = now - days * 86400 * 1000
-    d = deribit("get_volatility_index_data?currency=BTC&start_timestamp=%d"
-                "&end_timestamp=%d&resolution=86400" % (start, now))
-    return [row[4] for row in d["data"]]  # daily close
-
-
-def option_surface():
-    bs = deribit("get_book_summary_by_currency?currency=BTC&kind=option")
-    out, spot = [], None
-    for x in bs:
-        m = NAME.match(x["instrument_name"])
-        if not m or x.get("mark_price") is None:
-            continue
-        exp = time.mktime(time.strptime(m.group(1), "%d%b%y")) * 1000
-        out.append({"expiry_ms": exp, "strike": float(m.group(2)),
-                    "cp": m.group(3), "mark": x["mark_price"],
-                    "name": x["instrument_name"]})
-        spot = x.get("underlying_price") or spot
-    return out, spot
-
-
-def trailing_rv_30d():
-    """Annualised 30-day realised vol from recent hourly Binance spot."""
-    try:
-        url = "%s?symbol=BTCUSDT&interval=1h&limit=744" % BINANCE
-        with urllib.request.urlopen(url, timeout=30) as r:
-            kl = json.load(r)
-        closes = [float(k[4]) for k in kl]
-        rets = [math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes))]
-        mean_sq = sum(x * x for x in rets) / len(rets)
-        return 100.0 * math.sqrt(mean_sq * 24 * 365)
-    except Exception as e:
-        print("  (trailing RV unavailable: %s)" % str(e)[:60])
-        return None
 
 
 def fmt_expiry(ms):
@@ -79,9 +28,9 @@ def main():
     risk = float(sys.argv[2]) if len(sys.argv) > 2 else 0.02
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
 
-    dvol = dvol_history()
-    options, spot = option_surface()
-    trv = trailing_rv_30d()
+    dvol = live.dvol_history()
+    options, spot = live.option_surface()
+    trv = live.trailing_rv_30d()
     s = sig.build_signal(dvol, spot, options, trailing_rv=trv,
                          capital_usd=capital, risk_frac=risk)
     reg = s["regime"]

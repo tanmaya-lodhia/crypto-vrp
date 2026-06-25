@@ -182,9 +182,16 @@ max-loss budget per cycle.
   not a fully-invested return boost. The defined-risk condor caps the tail but the
   wings eat most of the carry (Sharpe ~0.4 deployed), the honest cost of not being
   naked. Condor is modelled (BS + skew), so suggestive only.
-- **Phase 2 — paper trading (next):** simulate fills on live quotes, exact inverse
-  P&L, track paper vs predicted.
-- **Phase 3 — live, tiny, defined-risk only:** after Phase 2 tracks clean.
+- **Phase 2 — paper trading (`run_paper.py`, done):** opens/marks/settles the condor
+  on live Deribit quotes with **exact inverse-settlement P&L** (`paper.py`), the
+  thing Phase 1 only approximated. Realistic fills (sell shorts at bid, buy wings at
+  ask), Deribit delivery price at expiry, state in `data/paper_state.json`, closed
+  trades in `data/paper_ledger.csv`. No real orders. Run daily alongside the signal.
+  Shared live fetchers now in `crypto_vrp/live.py`.
+  > Inverse nuance the exact math captures: in a crash the BTC-denominated loss
+  > *grows* as spot falls and your BTC collateral devalues at the same time.
+- **Phase 3 — live, tiny, defined-risk only:** after Phase 2 tracks clean across
+  real cycles. Tooling only; you place every order.
 
 > This is a tail-risky short-volatility carry strategy with a modest (~1) Sharpe,
 > not an alpha printer; the regime filter and the wings are what make it
