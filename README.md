@@ -158,8 +158,32 @@ Unregister-ScheduledTask -TaskName CryptoVRP-SurfaceSnapshot # remove
 - Optional: 5-minute realised-vol robustness pass; forward alt-coin surface
   collector to seed the true cross-section (future paper).
 
+## Deployable strategy (personal use)
+Translating the research into a live short-vol strategy, phased
+signal → paper → live. **Advisory only so far; nothing places orders.**
+
+Rules straight from the paper: BTC only (ETH not harvestable); sell vol *only when
+implied is expensive* (top-DVOL-tercile regime filter — the premium concentrates
+there); **defined risk always** (short iron condor with long protective wings,
+never naked, because the premium is given back in crashes); size to a fixed
+max-loss budget per cycle.
+
+- **Phase 1 — signal engine (`run_signal.py`, done):** pulls live DVOL, the BTC
+  surface and recent spot, and emits an ENTER/FLAT call with a concrete condor and
+  size. Pure logic in `signal.py` (unit-tested). Logs to `results/signals.csv`.
+  Run: `python scripts/run_signal.py 10000 0.02` (capital, risk fraction).
+  > Note: USD max-loss is a Phase-1 approximation (Deribit BTC options are
+  > inverse-settled); made exact in the Phase-2 paper layer.
+- **Phase 2 — paper trading (next):** simulate fills on live quotes, exact inverse
+  P&L, track paper vs predicted.
+- **Phase 3 — live, tiny, defined-risk only:** after Phase 2 tracks clean.
+
+> This is a tail-risky short-volatility carry strategy with a modest (~1) Sharpe,
+> not an alpha printer; the regime filter and the wings are what make it
+> survivable. Run at small size.
+
 ## Tests
-`pytest` (25 tests, ~2s): `python -m pytest`. Known-answer coverage of the BS
+`pytest` (35 tests, ~5s): `python -m pytest`. Known-answer coverage of the BS
 pricing/greeks and delta-hedged straddle (`test_options.py`), realised-vol
 recovery on a constant-vol series (`test_rv.py`), MZ coefficient recovery and the
 HAC-vs-OLS overlap correction (`test_regression.py`), and the grid / crash
