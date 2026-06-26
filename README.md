@@ -195,8 +195,15 @@ max-loss budget per cycle.
   `data/paper.log`), so the open→mark→settle lifecycle runs itself once the regime
   turns elevated. Manage with `Get-ScheduledTaskInfo` / `Start-ScheduledTask` /
   `Unregister-ScheduledTask -TaskName CryptoVRP-PaperTrade`.
-- **Phase 3 — live, tiny, defined-risk only:** after Phase 2 tracks clean across
-  real cycles. Tooling only; you place every order.
+- **Phase 3 — live execution tooling (`go_live.py`, armed):** turns an ENTER signal
+  into concrete Deribit order tickets. Pure logic in `execution.py` (hard micro-size
+  cap of 0.1 BTC, preflight gate). **Default mode prints tickets to place by hand**
+  (no keys, no code can fire an order). `--submit` uses the API, defaulting to
+  **testnet** (no real money); `--submit --mainnet` is real money behind env keys,
+  the size/loss caps, and a typed confirmation — meant to be run *by you*.
+  > Honest size floor: Deribit's minimum order is 0.1 BTC, so the smallest real
+  > condor risks a few hundred USD (shown before you act), not "a few dollars".
+  > Going live is gated on the signal being ENTER — it refuses to sell cheap vol.
 
 > This is a tail-risky short-volatility carry strategy with a modest (~1) Sharpe,
 > not an alpha printer; the regime filter and the wings are what make it
